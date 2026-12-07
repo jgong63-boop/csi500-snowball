@@ -1,0 +1,75 @@
+{
+  "legacy_payoff_mc": {
+    "value": 0.9675155667972505,
+    "fair_coupon": 0.2364915256016478,
+    "affected_path_fraction": 0.00305
+  },
+  "heston_rho_effect": {
+    "paired_difference": 0.0007173451721243331,
+    "paired_se": 0.0003981973081102121
+  },
+  "basis": {
+    "spot": 4780.97,
+    "futures": 4645.6,
+    "gap_points": -135.3699999999999,
+    "spot_pct_basis": -0.02831433788540816,
+    "calendar_net_carry": -0.3744237747998878,
+    "front_effective_yield": 0.5420125547921738,
+    "front_days": 14,
+    "expiry": "2024-02-19"
+  },
+  "paths": 160000,
+  "seed": 20240122,
+  "heston_paths": 60000,
+  "gbm": {
+    "value": 0.9666451918738324,
+    "se": 0.00046572733245744686,
+    "ko": 0.75914375,
+    "ever_ki": 0.3222875,
+    "loss": 0.2353,
+    "fair_coupon": 0.2402025255160511
+  },
+  "pde": {
+    "barrier_intervals": 200,
+    "value": 0.9668952202281191
+  },
+  "pde_fair_coupon": 0.23931659959696758,
+  "pde_pv_coupon_20": 0.985427486302546,
+  "delta": 0.5622427288102512,
+  "delta_se": 0.012942342510013152,
+  "vega_per_vol_point": -0.0030271357865203595,
+  "vega_se": 4.670178764814614e-05,
+  "history": {
+    "issued": 60,
+    "resolved": 60,
+    "ko": 0.75,
+    "ever_ki": 0.31666666666666665,
+    "loss": 0.25,
+    "mean_return": 0.014892739041988826
+  },
+  "cpp": {
+    "paths": 20000,
+    "max_path_error": 5.551115123125783e-16,
+    "python_ms": 9.07612499941024,
+    "cpp_ms": 4.638332997274119,
+    "speedup": 1.956764424793163
+  },
+  "january": {
+    "source": "spot_proxy",
+    "event_close": 4780.97,
+    "event_return": -0.04731723799999976,
+    "event_trade": -72.52917987951878,
+    "event_new_ki": 176470588.23529413,
+    "event_stress": 48.16857279542637,
+    "pre_event_stress": -2.02241447089591,
+    "futures_pnl": -157116901.22688964,
+    "hedged_pnl": -3278654.6515796045,
+    "unhedged_pnl": 153838246.57531,
+    "initial_buckets": 51,
+    "alternate_mix_event_trade": -53.28794232420546,
+    "alternate_mix_event_stress": 44.12820935802688,
+    "quote_coverage": 6,
+    "jan23_real_quote_futures_pnl": 30739271.74519174,
+    "jan23_proxy_futures_pnl": 16832752.463516094
+  }
+}

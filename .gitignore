@@ -1,0 +1,7 @@
+__pycache__/
+.venv/
+.DS_Store
+*.so
+
+/data/csi500_returns.csv
+/data/ic2402.csv
