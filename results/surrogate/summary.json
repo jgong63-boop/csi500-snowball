@@ -1,0 +1,64 @@
+{
+  "model_sha256": "29ba0f7e2627db9adaa43c371cefb5e5db3ae9d3d13b2fdc62504541b40e1521",
+  "environment": {
+    "arch": "arm64",
+    "os": "Darwin",
+    "torch": "2.11.0"
+  },
+  "worst_rows": {
+    "price": {
+      "spot": 1.1909760236740112,
+      "elapsed_days": 125.0,
+      "knocked_in": 0.0,
+      "vol": 0.27000001072883606,
+      "carry": 0.10000000149011612,
+      "barrier": 0.8500000238418579,
+      "pde": 1.0748933553695679,
+      "mlp": 1.0675686597824097
+    },
+    "delta": {
+      "spot": 0.7505496740341187,
+      "elapsed_days": 503.0,
+      "knocked_in": 0.0,
+      "vol": 0.27000001072883606,
+      "carry": 0.019999999552965164,
+      "barrier": 0.75,
+      "pde": 16.882177352905273,
+      "mlp": 17.807342529296875
+    }
+  },
+  "thresholds": {
+    "price_mae_bp": 30.0,
+    "delta_mae": 0.12
+  },
+  "overall": {
+    "region": "overall",
+    "n": 61440,
+    "price_mae_bp": 6.303992748260498,
+    "price_p95_bp": 16.770362854003906,
+    "price_max_bp": 73.24695587158203,
+    "delta_mae": 0.01065464224666357,
+    "delta_p95": 0.03210831433534622,
+    "delta_max": 0.9251651763916016
+  },
+  "speed": {
+    "requests": 61440,
+    "market_barrier_tuples": 30,
+    "single_grid_build_pass_seconds": 3.7811519999995653,
+    "cold_pde_seconds": 3.9735632080009964,
+    "warm_pde_seconds": 0.010769374999654246,
+    "mlp_seconds": 0.053033999996841885,
+    "cold_pde_over_mlp": 74.92482573891499,
+    "warm_pde_over_mlp": 0.20306548629738566,
+    "torch_cpu_threads": 4,
+    "cold_repetitions": 3,
+    "warm_repetitions": 5
+  },
+  "january": {
+    "pde_jan22_trade": -72.529179879519,
+    "mlp_jan22_trade": -70.01160315181392,
+    "absolute_contract_error": 2.517576727705091,
+    "mean_daily_trade_error": 1.0581758505954326,
+    "same_trade_sign": true
+  }
+}

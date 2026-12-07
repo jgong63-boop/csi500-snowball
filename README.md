@@ -57,3 +57,39 @@ The January replay follows still-live 2022–2023 issue cohorts, with equal issu
 Positive target contracts represent a long hedge for the issuer's short investor payoff. Futures P&L uses the previous close's contracts times CNY 200 times the change in futures points. The issuer's note P&L is the drop in modeled liability less same-day redemption cash flow. The stress compares the next observed close at -1% versus flat, applying the same aging and barrier rules, and scales by assumed CSI 500 snowball notional. Transaction costs, funding, liquidity, offsetting inventories and intraday execution are outside the replay.
 
 `data/ic2402_partial.csv` documents six independently sourced or implied IC2402 marks. The Jan 22 mark is inferred as 4,780.97 minus 135.37, where the prior-day basis is reconstructed from the Jan 23 Galaxy Futures bulletin. `results/ic2402_quote_check.csv` computes observed-quote futures P&L only on adjacent sessions with both quotes, and the main study uses index changes to mark the complete January hedge. A complete fixed-contract input via `--futures` enables the same replay on futures closes. The trade estimates quantify a mechanism and its sensitivity to construction. Actual dealer trades, market share and causal impact remain unobserved.
+
+## Neural PDE surrogate
+
+The surrogate uses four 96-unit SiLU layers. It learns normalized price and spot delta from the two-state PDE with loss `MSE(PV) + 0.025 * MSE(delta)`. Delta comes from PyTorch autograd with respect to the **raw spot ratio**, including the chain rule through log spot and the input scaling. Features include remaining sessions, log sessions to the **next eligible call**, knock-in state, volatility, flat effective yield, and the KI threshold. Four diffusion-scaled distances help represent the narrow KI, KO and maturity regions. All 11 features are standardized using training data only.
+
+The label generator solves each market/threshold grid once and samples its prices and centered PDE deltas. The domain is spot ratio 0.60–1.20, elapsed closes 0–503, both KI states, flat vol 15–35%, yield 0%, 2%, 5%, 7.5%, 10%, and KI at 75%, 80%, 85%. There are **860,160 training rows from 210 grids**, plus 61,440 validation and 61,440 test rows. Validation uses **18% and 30%** vol and selects the checkpoint. The test uses **22% and 27%** vol, excluded from both fitting and checkpoint selection. The 24% vol used in the January replay is a training market input. The replay therefore checks historical-path behavior and aggregation. Scope is the fixed two-year contract with flat market inputs. The separate dated carry curve and 70% KI variant are outside this surrogate's domain.
+
+| Held-out region or portfolio check | Price MAE / max (bp) | Delta MAE / max | Result |
+| --- | ---: | ---: | --- |
+| All 61,440 requests | 6.30 / 73.25 | 0.0107 / 0.9252 | Price p95 16.77 bp, delta p95 0.0321 |
+| Away from barriers and KO dates | 6.09 / 49.43 | 0.0095 / 0.2055 | Outside ±2.5 spot points of both barriers and ±1 close of KO |
+| Within ±2.5 spot points of each KI | 5.19 / 54.67 | 0.0121 / 0.9252 | Unknocked delta MAE 0.0182 |
+| Spot ratio 0.80–0.85 | 5.98 / 51.23 | 0.0108 / 0.2122 | Fixed band across all KI levels |
+| Within ±2.5 spot points of KO | 7.60 / 49.27 | 0.0169 / 0.2519 | All elapsed closes |
+| One close before KO | 10.81 / 73.25 | 0.0229 / 0.9252 | Includes the close before maturity |
+| KO close and the following close | 5.86 / 36.51 | 0.0086 / 0.1785 | Post-observation continuation values |
+| Batch of 61,440 requests, 30 distinct grids | — | — | 3.974 s cold PDE, 0.0108 s cached PDE, 0.0530 s MLP |
+| Jan 22 hedge trade per CNY 1bn | — | — | 72.53 IC-equivalent contracts sold with PDE vs 70.01 with MLP |
+
+On the reference ARM64 macOS CPU, the warmed neural model with autograd was **74.9× faster** than solving all 30 PDE grids and interpolating them. **Cached, vectorized PDE interpolation was 4.9× faster than the neural model**. Both methods returned price and delta for the same requests. Cold PDE is the median of three timings, including one solve per distinct tuple per timing. Cached PDE and the in-memory neural model report medians of five calls. The benchmark excludes training, model loading, and pre-grouping the known PDE requests. These ratios are workload- and hardware-specific.
+
+The largest delta error occurs one close before maturity just above the 75% KI barrier in the unknocked state. The PDE delta is 16.88 there and autograd returns 17.81. Price MAE in the KI band is below the overall average, while delta error rises around unknocked KI and the day before KO. The heatmap includes both sides of the barrier on the unknocked PDE surface to show the numerical shape. Some points on that surface cannot occur in a live post-observation contract. The CSV includes a separate live-state row.
+
+In January the same cohorts, initial notionals, payoff rules, and hedge position logic were run with the two pricers. All knock-ins and live notionals matched. The Jan 22 trade retained its sell direction and differed by **2.52 contracts** (3.5%). The mean absolute daily trade error was **1.06 contracts**. This is evidence for the modeled book and event. Local errors remain material in short-dated barrier regions.
+
+![Held-out price and delta error heatmap](results/surrogate/heldout_error_heatmap.png)
+
+```sh
+python -m pip install -r requirements.txt -r requirements-surrogate.txt
+python download_data.py
+python train_surrogate.py
+python evaluate_surrogate.py
+python -m unittest discover -s tests -v
+```
+
+Training defaults to a fixed seed (24122), 16,000 AdamW steps, batches of 1,536 and four PyTorch CPU threads. The label cache stays local. The checked-in checkpoint supports evaluation without retraining. If the cache is absent, the evaluator regenerates the reference holdout from its fixed seed. Use a new `--cache` path if you change the dataset seed or density. The accuracy regression test regenerates a fresh set of PDE labels at the withheld volatilities with an independent seed and checks price MAE < 30 bp and delta MAE < 0.12. Detailed [regional metrics](results/surrogate/regional_errors.csv), [timings and worst cases](results/surrogate/summary.json), and [daily hedge trades](results/surrogate/january_comparison.csv) are included.

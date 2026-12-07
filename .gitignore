@@ -5,3 +5,4 @@ __pycache__/
 
 /data/csi500_returns.csv
 /data/ic2402.csv
+/data/pde_surrogate_cache.npz
